@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PocketWise — Beta v0.1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g:#00C37F;--g2:#00A66C;--g-light:#E6FBF4;--g-mid:#B3F0DA;
+  --navy:#0F1923;--ink:#1A2332;--ink2:#2E3E52;--muted:#647A93;--muted2:#A0B0C3;
+  --border:#E2EAF3;--border2:#C8D8E8;--surface:#F4F8FC;--white:#FFFFFF;
+  --red:#F04438;--red-l:#FEF3F2;--red-m:#FDA29B;
+  --amber:#F79009;--amber-l:#FFFAEB;--amber-m:#FEC84B;
+  --blue:#2E7CF6;--blue-l:#EFF6FF;--blue-m:#93C5FD;
+  --purple:#7C3AED;--purple-l:#F5F3FF;--purple-m:#C4B5FD;
+  --r:12px;--r2:8px;--r3:20px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.04);
+  --shadow2:0 4px 16px rgba(0,0,0,0.10),0 2px 4px rgba(0,0,0,0.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--surface);color:var(--ink);min-height:100vh;font-size:15px;line-height:1.5;}
+#app{max-width:480px;margin:0 auto;position:relative;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+.hdr{background:var(--white);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.hdr-logo{font-size:17px;font-weight:600;color:var(--ink);letter-spacing:-0.3px;}
+.hdr-logo span{color:var(--g);}
+.beta-pill{background:var(--amber-l);color:var(--amber);font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;letter-spacing:0.5px;border:1px solid var(--amber-m);}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.hdr-age-pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;}
+.age-ok{background:var(--g-light);color:var(--g2);}
+.age-no{background:var(--amber-l);color:var(--amber);}
+.nav{background:var(--white);border-top:1px solid var(--border);display:flex;padding:0 4px 0;position:sticky;bottom:0;z-index:50;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 4px 12px;border:none;background:none;cursor:pointer;color:var(--muted2);transition:color 0.15s;gap:3px;font-family:'DM Sans',sans-serif;}
+.nav-btn.on{color:var(--g);}
+.nav-btn svg{width:20px;height:20px;}
+.nav-label{font-size:10px;font-weight:500;}
+.body{flex:1;overflow-y:auto;padding:16px 16px 80px;}
+.pane{display:none;}.pane.on{display:block;}
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow);}
+.card-title{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:12px;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.metric{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);}
+.metric-label{font-size:11px;color:var(--muted);font-weight:500;margin-bottom:4px;letter-spacing:0.2px;}
+.metric-value{font-size:22px;font-weight:600;letter-spacing:-0.5px;}
+.progress-wrap{background:var(--surface);border-radius:99px;height:8px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;transition:width 0.5s ease;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px;}
+.field input,.field select,.field textarea{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r2);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);background:var(--white);outline:none;transition:border-color 0.15s;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--g);}
+.field textarea{resize:vertical;min-height:80px;}
+.btn{display:block;width:100%;padding:13px 20px;border-radius:var(--r);border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;transition:all 0.15s;text-align:center;}
+.btn-primary{background:var(--g);color:var(--white);}
+.btn-primary:hover{background:var(--g2);}
+.btn-secondary{background:var(--surface);color:var(--ink);border:1.5px solid var(--border);}
+.btn-outline{background:transparent;color:var(--g);border:1.5px solid var(--g);}
+.btn-sm{padding:8px 16px;font-size:13px;border-radius:var(--r2);width:auto;display:inline-block;}
+.btn-groww{background:#00b386;color:#fff;}
+.btn-groww:hover{background:#009972;}
+.btn-red{background:var(--red-l);color:var(--red);border:1px solid var(--red-m);}
+.tg{display:flex;background:var(--surface);border-radius:var(--r2);padding:3px;margin-bottom:14px;border:1px solid var(--border);}
+.tg-btn{flex:1;padding:8px;border:none;background:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;color:var(--muted);transition:all 0.15s;}
+.tg-btn.on{background:var(--white);color:var(--ink);box-shadow:var(--shadow);}
+.tx-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--surface);}
+.tx-row:last-child{border-bottom:none;}
+.tx-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.tx-meta{flex:1;min-width:0;}
+.tx-cat{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tx-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.tx-amount{font-size:14px;font-weight:600;flex-shrink:0;}
+.tx-del{background:none;border:none;cursor:pointer;color:var(--muted2);font-size:14px;padding:4px;border-radius:6px;flex-shrink:0;}
+.tx-del:hover{background:var(--red-l);color:var(--red);}
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;}
+.badge-green{background:var(--g-light);color:var(--g2);}
+.badge-amber{background:var(--amber-l);color:var(--amber);}
+.badge-blue{background:var(--blue-l);color:var(--blue);}
+.badge-purple{background:var(--purple-l);color:var(--purple);}
+.badge-red{background:var(--red-l);color:var(--red);}
+.alert{border-radius:var(--r);padding:12px 16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;}
+.alert-amber{background:var(--amber-l);border:1px solid var(--amber-m);}
+.alert-green{background:var(--g-light);border:1px solid var(--g-mid);}
+.alert-icon{font-size:18px;flex-shrink:0;line-height:1.3;}
+.alert-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.alert-body{font-size:12px;color:var(--muted);line-height:1.5;}
+.upi-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.upi-app{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--r2);cursor:pointer;font-size:11px;font-weight:500;color:var(--muted);min-width:62px;transition:all 0.15s;}
+.upi-app:hover{border-color:var(--g);color:var(--g);}
+.upi-app.sel{border-color:var(--g);background:var(--g-light);color:var(--g2);}
+.upi-dot{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;}
+.inv-card{border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;}
+.kyc-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--surface);}
+.kyc-item:last-child{border-bottom:none;}
+.kyc-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.15s;margin-top:1px;}
+.kyc-check.done{background:var(--g);border-color:var(--g);color:#fff;}
+#toast-wrap{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999;display:flex;flex-direction:column;gap:8px;pointer-events:none;width:90%;max-width:400px;}
+.toast{background:var(--navy);color:#fff;padding:12px 18px;border-radius:var(--r2);font-size:13px;font-weight:500;box-shadow:var(--shadow2);display:flex;align-items:center;gap:10px;animation:toastIn 0.25s ease;}
+.toast.err{background:var(--red);}.toast.warn{background:var(--amber);}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,25,35,0.6);z-index:200;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--white);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 20px 32px;max-height:90vh;overflow-y:auto;animation:sheetUp 0.25s ease;}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 16px;}
+.modal-title{font-size:17px;font-weight:600;color:var(--ink);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:18px;}
+.ob-step{display:none;}.ob-step.on{display:block;}
+.ob-hero{text-align:center;padding:40px 24px 24px;}
+.ob-logo{font-size:32px;font-weight:700;letter-spacing:-1px;margin-bottom:8px;}
+.ob-logo span{color:var(--g);}
+.ob-tagline{font-size:15px;color:var(--muted);line-height:1.6;}
+.ob-dots{display:flex;justify-content:center;gap:6px;margin:20px 0;}
+.ob-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);transition:all 0.2s;}
+.ob-dot.on{background:var(--g);width:20px;border-radius:4px;}
+.ob-body{padding:0 20px 24px;}
+.ob-step-title{font-size:20px;font-weight:600;margin-bottom:6px;letter-spacing:-0.3px;}
+.ob-step-sub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+#splash{position:fixed;inset:0;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:300;transition:opacity 0.4s;}
+.splash-logo{font-size:40px;font-weight:700;color:#fff;letter-spacing:-1.5px;margin-bottom:8px;}
+.splash-logo span{color:var(--g);}
+.splash-sub{font-size:13px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase;font-weight:500;}
+.splash-bar{width:160px;height:3px;background:rgba(255,255,255,0.1);border-radius:99px;margin-top:40px;overflow:hidden;}
+.splash-fill{height:100%;background:var(--g);border-radius:99px;animation:splashLoad 1.6s ease forwards;}
+@keyframes splashLoad{from{width:0}to{width:100%}}
+.ai-resp{background:var(--g-light);border:1px solid var(--g-mid);border-radius:var(--r);padding:14px 16px;margin-top:12px;font-size:13px;color:var(--ink2);line-height:1.7;white-space:pre-wrap;}
+.ai-loading{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--g);animation:pulse 1s infinite;}
+.ai-dot:nth-child(2){animation-delay:0.2s;}.ai-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes pulse{0%,100%{opacity:0.3}50%{opacity:1}}
+.empty{text-align:center;padding:32px 16px;}
+.empty-icon{font-size:36px;margin-bottom:10px;}
+.empty-title{font-size:15px;font-weight:600;margin-bottom:6px;}
+.empty-sub{font-size:13px;color:var(--muted);}
+.whatsnew-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--surface);}
+.whatsnew-item:last-child{border-bottom:none;}
+.wn-dot{width:8px;height:8px;border-radius:50%;background:var(--g);flex-shrink:0;margin-top:6px;}
+.setting-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--surface);}
+.setting-row:last-child{border-bottom:none;}
+.setting-label{font-size:14px;font-weight:500;}
+.setting-sub{font-size:12px;color:var(--muted);margin-top:1px;}
+.mono{font-family:'DM Mono',monospace;}
+.queue-card{border:1px solid var(--amber-m);border-radius:var(--r);padding:14px 16px;background:var(--amber-l);margin-bottom:12px;}
+.queue-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(247,144,9,0.15);}
+.queue-row:last-child{border-bottom:none;}
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="splash-logo">Pocket<span>Wise</span></div>
+  <div class="splash-sub">Student Finance · Beta</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+<div id="toast-wrap"></div>
+<div id="app">
+  <!-- ONBOARDING -->
+  <div class="screen" id="scr-ob" style="background:var(--surface);min-height:100vh;">
+    <div class="ob-step on" id="ob-0">
+      <div class="ob-hero">
+        <div class="ob-logo">Pocket<span>Wise</span></div>
+        <div style="display:inline-block;background:var(--amber-l);color:var(--amber);font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;letter-spacing:1px;margin-bottom:14px;border:1px solid var(--amber-m);">BETA v0.1.0</div>
+        <p class="ob-tagline">Your smart finance companion —<br>track, save, and invest on your terms.</p>
+      </div>
+      <div class="ob-dots"><div class="ob-dot on"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
+      <div class="ob-body">
+        <div style="display:grid;gap:10px;margin-bottom:28px;">
+          <div style="display:flex;gap:12px;align-items:center;padding:14px;background:var(--white);border-radius:var(--r);border:1px solid var(--border);">
+            <div style="width:40px;height:40px;background:var(--g-light);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">💰</div>
+            <div><div style="font-size:13px;font-weight:600;">Track every rupee</div><div style="font-size:12px;color:var(--muted);">15+ expense categories</div></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;padding:14px;background:var(--white);border-radius:var(--r);border:1px solid var(--border);">
+            <div style="width:40px;height:40px;background:var(--blue-l);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">🏦</div>
+            <div><div style="font-size:13px;font-weight:600;">Save via UPI</div><div style="font-size:12px;color:var(--muted);">GPay, PhonePe, Paytm</div></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;padding:14px;background:var(--white);border-radius:var(--r);border:1px solid var(--border);">
+            <div style="width:40px;height:40px;background:var(--purple-l);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📈</div>
+            <div><div style="font-size:13px;font-weight:600;">Invest via Groww (18+)</div><div style="font-size:12px;color:var(--muted);">MF, SIP, Digital Gold</div></div>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="obNext()">Get started</button>
+        <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">Beta — your feedback shapes this app</p>
+      </div>
+    </div>
+    <div class="ob-step" id="ob-1">
+      <div style="padding:32px 20px 8px;">
+        <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot on"></div><div class="ob-dot"></div></div>
+        <div class="ob-step-title">About you</div>
+        <div class="ob-step-sub">This helps personalise your experience.</div>
+        <div class="field"><label>Full name</label><input type="text" id="ob-name" placeholder="e.g. Arjun Sharma"></div>
+        <div class="field"><label>Date of birth</label><input type="date" id="ob-dob"></div>
+        <div class="field"><label>College / University</label><input type="text" id="ob-college" placeholder="e.g. IIT Guwahati"></div>
+        <button class="btn btn-primary" onclick="obNext()" style="margin-top:8px;">Continue</button>
+        <button class="btn btn-secondary" onclick="obBack()" style="margin-top:8px;">Back</button>
+      </div>
+    </div>
+    <div class="ob-step" id="ob-2">
+      <div style="padding:32px 20px 8px;">
+        <div class="ob-dots"><div class="ob-dot"></div><div class="ob-dot"></div><div class="ob-dot on"></div></div>
+        <div class="ob-step-title">Your finances</div>
+        <div class="ob-step-sub">Set up your starting point.</div>
+        <div class="field"><label>Monthly budget (₹)</label><input type="number" id="ob-budget" placeholder="e.g. 5000" min="0"></div>
+        <div class="field"><label>UPI ID (optional)</label><input type="text" id="ob-upi" placeholder="yourname@okaxis"></div>
+        <div class="field"><label>Savings goal (₹) — optional</label><input type="number" id="ob-goal" placeholder="e.g. 20000" min="0"></div>
+        <button class="btn btn-primary" onclick="obFinish()" style="margin-top:8px;">Start tracking</button>
+        <button class="btn btn-secondary" onclick="obBack()" style="margin-top:8px;">Back</button>
+        <p id="ob-err" style="color:var(--red);font-size:12px;text-align:center;margin-top:10px;min-height:18px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="screen" id="scr-main">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="hdr-logo">Pocket<span>Wise</span></span>
+        <span class="beta-pill">BETA v0.1</span>
+      </div>
+      <div class="hdr-right">
+        <span class="hdr-age-pill" id="agePill">—</span>
+        <button onclick="openModal('feedback')" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:18px;padding:4px;" title="Send feedback">◎</button>
+      </div>
+    </div>
+    <div class="body">
+
+      <!-- DASHBOARD -->
+      <div class="pane on" id="tab-dash">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <p id="dash-greet" style="font-size:13px;color:var(--muted);font-weight:500;"></p>
+            <p style="font-size:22px;font-weight:700;letter-spacing:-0.5px;" id="dash-balance">₹0</p>
+            <p style="font-size:12px;color:var(--muted);margin-top:2px;">remaining this month</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:11px;color:var(--muted);" id="dash-month"></p>
+            <div id="dash-health" style="margin-top:4px;"></div>
+          </div>
+        </div>
+        <div class="metrics" id="dash-metrics"></div>
+        <div class="card" style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:13px;font-weight:600;">Budget used</span>
+            <span style="font-size:13px;font-weight:700;color:var(--g);" id="budgetPct">0%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" id="budgetBar" style="width:0%;background:var(--g);"></div></div>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px;" id="budgetSubLabel"></p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">Spending breakdown</div>
+          <div id="donut-legend" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+          <div style="position:relative;height:190px;"><canvas id="donutChart" role="img" aria-label="Expense breakdown donut chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span class="card-title" style="margin:0;">Recent</span>
+            <button onclick="goTab('add')" style="font-size:12px;color:var(--g);background:none;border:none;cursor:pointer;font-weight:600;">+ Add</button>
+          </div>
+          <div id="dash-txList"></div>
+        </div>
+      </div>
+
+      <!-- ADD -->
+      <div class="pane" id="tab-add">
+        <div class="card">
+          <div class="card-title">Update budget</div>
+          <div class="field"><label>Monthly budget (₹)</label><input type="number" id="budgetInput" placeholder="Enter amount" min="0"></div>
+          <button class="btn btn-secondary" onclick="setBudget()">Update budget</button>
+        </div>
+        <div class="card">
+          <div class="card-title">New transaction</div>
+          <div class="tg">
+            <button class="tg-btn on" id="tgExp" onclick="setTxType('expense')">Expense</button>
+            <button class="tg-btn" id="tgInc" onclick="setTxType('income')">Income</button>
+          </div>
+          <div class="field"><label>Amount (₹)</label><input type="number" id="txAmt" placeholder="0.00" min="0" step="1"></div>
+          <div class="field"><label>Category</label><select id="txCat"></select></div>
+          <div class="field"><label>Note</label><input type="text" id="txNote" placeholder="What was this for?"></div>
+          <div class="field"><label>Date</label><input type="date" id="txDate"></div>
+          <button class="btn btn-primary" onclick="addTx()">Add transaction</button>
+        </div>
+      </div>
+
+      <!-- SAVINGS -->
+      <div class="pane" id="tab-sav">
+        <div id="sav-age-gate"></div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-label">Savings balance</div><div class="metric-value" style="color:var(--blue);" id="savMetric">₹0</div></div>
+          <div class="metric"><div class="metric-label">Investment queue</div><div class="metric-value" style="color:var(--purple);" id="queueMetric">₹0</div></div>
+        </div>
+        <div class="card" id="savGoalCard" style="display:none;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:13px;font-weight:600;">Savings goal</span><span style="font-size:13px;font-weight:700;color:var(--g);" id="goalPct">0%</span></div>
+          <div class="progress-wrap"><div class="progress-fill" id="goalBar" style="width:0%;background:var(--blue);"></div></div>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px;" id="goalLabel"></p>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span class="card-title" style="margin:0;">Savings locker</span>
+            <span id="savUpiChip" style="font-size:11px;color:var(--muted);"></span>
+          </div>
+          <div class="tg">
+            <button class="tg-btn on" id="savDep" onclick="setSavMode('deposit')">Deposit</button>
+            <button class="tg-btn" id="savWit" onclick="setSavMode('withdraw')">Withdraw</button>
+          </div>
+          <div class="field"><label>Amount (₹)</label><input type="number" id="savAmt" placeholder="0" min="0"></div>
+          <div class="field"><label>Note</label><input type="text" id="savNote" placeholder="Saving for..."></div>
+          <div id="savUpiApps"></div>
+          <button class="btn btn-primary" id="savBtn" onclick="doSaving()">Confirm</button>
+          <button class="btn btn-outline" id="savQueueBtn" onclick="doQueue()" style="margin-top:8px;display:none;">Add to investment queue instead</button>
+        </div>
+        <div id="queue-section"></div>
+        <div class="card">
+          <div class="card-title">Savings history</div>
+          <div id="sav-hist"></div>
+        </div>
+      </div>
+
+      <!-- INVEST -->
+      <div class="pane" id="tab-inv">
+        <div id="inv-age-gate"></div>
+        <div id="inv-content"></div>
+      </div>
+
+      <!-- REPORT -->
+      <div class="pane" id="tab-rep">
+        <div class="metrics" id="rep-metrics"></div>
+        <div class="card">
+          <div class="card-title">Expenses by category</div>
+          <div id="barWrap" style="position:relative;"><canvas id="barChart" role="img" aria-label="Bar chart of expenses"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Monthly summary</div>
+          <div id="rep-summary"></div>
+          <div id="ai-tips-section" style="margin-top:14px;">
+            <button class="btn btn-primary" onclick="getAITips()">✦ Get AI-powered savings tips</button>
+            <div id="ai-tips-out"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="pane" id="tab-set">
+        <div class="card">
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:16px;">
+            <div id="avatarCircle" style="width:52px;height:52px;border-radius:50%;background:var(--g-light);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--g);flex-shrink:0;"></div>
+            <div><div style="font-weight:600;font-size:16px;" id="settingName">—</div><div style="font-size:12px;color:var(--muted);" id="settingCollege">—</div></div>
+          </div>
+          <div class="setting-row"><div><div class="setting-label">Date of birth</div><div class="setting-sub" id="settingDob">—</div></div><span class="badge" id="settingAgeBadge">—</span></div>
+          <div class="setting-row"><div><div class="setting-label">UPI ID</div><div class="setting-sub" id="settingUpi">Not set</div></div><button onclick="openModal('editUpi')" style="font-size:12px;color:var(--g);background:none;border:none;cursor:pointer;font-weight:600;">Edit</button></div>
+          <div class="setting-row"><div><div class="setting-label">Monthly budget</div><div class="setting-sub" id="settingBudget">—</div></div><button onclick="openModal('editBudget')" style="font-size:12px;color:var(--g);background:none;border:none;cursor:pointer;font-weight:600;">Edit</button></div>
+          <div class="setting-row"><div><div class="setting-label">Savings goal</div><div class="setting-sub" id="settingGoal">Not set</div></div><button onclick="openModal('editGoal')" style="font-size:12px;color:var(--g);background:none;border:none;cursor:pointer;font-weight:600;">Edit</button></div>
+          <div class="setting-row"><div><div class="setting-label">KYC status (Groww)</div><div class="setting-sub">Required for investing at 18+</div></div><button onclick="toggleKyc()" class="badge" id="kycBadge" style="cursor:pointer;border:none;font-family:inherit;">—</button></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span class="card-title" style="margin:0;">Beta v0.1.0 — What's new</span><span class="badge badge-amber">TESTING</span></div>
+          <div class="whatsnew-item"><div class="wn-dot"></div><div><div style="font-size:13px;font-weight:500;">Age-gated investment flow</div><div style="font-size:12px;color:var(--muted);">UPI savings queue for under-18 users unlocks at 18</div></div></div>
+          <div class="whatsnew-item"><div class="wn-dot"></div><div><div style="font-size:13px;font-weight:500;">Groww UPI integration (simulated)</div><div style="font-size:12px;color:var(--muted);">MF, SIP, Digital Gold via Groww Partner API</div></div></div>
+          <div class="whatsnew-item"><div class="wn-dot"></div><div><div style="font-size:13px;font-weight:500;">AI-powered savings tips</div><div style="font-size:12px;color:var(--muted);">Claude analyses your spending pattern in real time</div></div></div>
+          <div class="whatsnew-item"><div class="wn-dot"></div><div><div style="font-size:13px;font-weight:500;">Persistent storage</div><div style="font-size:12px;color:var(--muted);">All data saves automatically across sessions</div></div></div>
+          <button class="btn btn-secondary" onclick="openModal('feedback')" style="margin-top:14px;">Send feedback / report bug</button>
+        </div>
+        <div class="card"><button class="btn btn-red" onclick="confirmReset()">Reset all data</button><p style="font-size:11px;color:var(--muted);text-align:center;margin-top:8px;">Clears all transactions, savings, and settings.</p></div>
+      </div>
+
+    </div>
+    <nav class="nav">
+      <button class="nav-btn on" id="nav-dash" onclick="goTab('dash')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="nav-label">Dashboard</span></button>
+      <button class="nav-btn" id="nav-add" onclick="goTab('add')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg><span class="nav-label">Add</span></button>
+      <button class="nav-btn" id="nav-sav" onclick="goTab('sav')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-2"/><path d="M14 9h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a2 2 0 010-4z"/></svg><span class="nav-label">Savings</span></button>
+      <button class="nav-btn" id="nav-inv" onclick="goTab('inv')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg><span class="nav-label">Invest</span></button>
+      <button class="nav-btn" id="nav-rep" onclick="goTab('rep')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2z"/><path d="M15 19V9a2 2 0 00-2-2h-2a2 2 0 00-2 2v10a2 2 0 002 2h2a2 2 0 002-2z"/><path d="M21 19V5a2 2 0 00-2-2h-2a2 2 0 00-2 2v14a2 2 0 002 2h2a2 2 0 002-2z"/></svg><span class="nav-label">Report</span></button>
+      <button class="nav-btn" id="nav-set" onclick="goTab('set')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span class="nav-label">Profile</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-upi"><div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title" id="upi-modal-title">UPI Payment</div><div class="modal-sub" id="upi-modal-sub"></div><div id="upi-modal-body"></div></div></div>
+<div class="modal-overlay" id="modal-groww"><div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">Groww · Investment</div><div class="modal-sub" id="groww-modal-sub"></div><div id="groww-modal-body"></div></div></div>
+<div class="modal-overlay" id="modal-feedback"><div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">Beta Feedback</div><div class="modal-sub">Help us improve PocketWise. Every report matters.</div><div class="field"><label>Feedback type</label><select id="fb-type"><option>Bug report</option><option>Feature request</option><option>UI/UX issue</option><option>General feedback</option></select></div><div class="field"><label>Describe the issue or idea</label><textarea id="fb-text" placeholder="What happened? What were you trying to do?"></textarea></div><div class="field"><label>Severity (for bugs)</label><select id="fb-severity"><option>Low — minor cosmetic</option><option>Medium — affects usability</option><option>High — blocks a core feature</option><option>Critical — data loss / crash</option></select></div><button class="btn btn-primary" onclick="submitFeedback()">Submit feedback</button><button class="btn btn-secondary" onclick="closeModal('feedback')" style="margin-top:8px;">Cancel</button></div></div>
+<div class="modal-overlay" id="modal-editUpi"><div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">Update UPI ID</div><div class="field"><input type="text" id="edit-upi-val" placeholder="yourname@upi"></div><button class="btn btn-primary" onclick="saveUpiEdit()">Save</button><button class="btn btn-secondary" onclick="closeModal('editUpi')" style="margin-top:8px;">Cancel</button></div></div>
+<div class="modal-overlay" id="modal-editBudget"><div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">Update monthly budget</div><div class="field"><label>New budget (₹)</label><input type="number" id="edit-budget-val" placeholder="e.g. 6000" min="0"></div><button class="btn btn-primary" onclick="saveBudgetEdit()">Save</button><button class="btn btn-secondary" onclick="closeModal('editBudget')" style="margin-top:8px;">Cancel</button></div></div>
+<div class="modal-overlay" id="modal-editGoal"><div class="modal-sheet"><div class="modal-handle"></div><div class="modal-title">Set savings goal</div><div class="field"><label>Goal amount (₹)</label><input type="number" id="edit-goal-val" placeholder="e.g. 20000" min="0"></div><button class="btn btn-primary" onclick="saveGoalEdit()">Save</button><button class="btn btn-secondary" onclick="closeModal('editGoal')" style="margin-top:8px;">Cancel</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const DEF={name:'',dob:'',college:'',upiId:'',budget:0,savingsGoal:0,kycDone:false,txType:'expense',savMode:'deposit',txs:[],sav:{bal:0,tot:0,hist:[]},queue:[],invs:[],kycItems:[false,false,false,false]};
+let S={...DEF};
+const CATS_EXP=[{n:'Food & Dining',c:'#D85A30',a:'FD'},{n:'Transportation',c:'#2E7CF6',a:'TR'},{n:'Entertainment',c:'#7C3AED',a:'EN'},{n:'Books & Supplies',c:'#00A66C',a:'BK'},{n:'Tuition Fees',c:'#F79009',a:'TF'},{n:'Health & Fitness',c:'#639922',a:'HF'},{n:'Clothing',c:'#D4537E',a:'CL'},{n:'Personal Care',c:'#647A93',a:'PC'},{n:'Subscriptions',c:'#0F6E56',a:'SB'},{n:'Travel',c:'#185FA5',a:'TV'},{n:'Housing / Rent',c:'#993C1D',a:'HR'},{n:'Electronics',c:'#3B6D11',a:'EL'},{n:'Utilities',c:'#444441',a:'UT'},{n:'Gifts',c:'#993556',a:'GF'},{n:'Miscellaneous',c:'#5F5E5A',a:'MS'}];
+const CATS_INC=[{n:'Pocket Money',c:'#00A66C',a:'PM'},{n:'Part-time Job',c:'#2E7CF6',a:'PJ'},{n:'Scholarship',c:'#7C3AED',a:'SC'},{n:'Gift / Transfer',c:'#D4537E',a:'GT'},{n:'Other Income',c:'#647A93',a:'OT'}];
+const catInfo=(name,type)=>((type==='income'?CATS_INC:CATS_EXP).find(c=>c.n===name))||{c:'#999',a:'??'};
+const charts={};
+async function persist(){try{await window.localStorage.setItem('pw_beta_v1',JSON.stringify(S));}catch(e){}}
+async function loadData(){try{const r=window.localStorage.getItem('pw_beta_v1');if(r)S={...DEF,...JSON.parse(r)};}catch(e){}}
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const fmtD=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+function getAge(){if(!S.dob)return 0;const b=new Date(S.dob),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a;}
+function is18(){return getAge()>=18;}
+function daysTo18(){if(!S.dob)return 0;const b=new Date(S.dob),t18=new Date(b.getFullYear()+18,b.getMonth(),b.getDate()),n=new Date();return t18<=n?0:Math.ceil((t18-n)/86400000);}
+function getTotalExp(){return S.txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amt,0);}
+function toast(msg,type=''){const w=document.getElementById('toast-wrap');const el=document.createElement('div');el.className='toast'+(type?' '+type:'');el.innerHTML=`<span style="font-size:16px;">${type==='err'?'⚠':'✓'}</span> ${msg}`;w.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity 0.3s';setTimeout(()=>el.remove(),350);},2800);}
+let pendingUpi=null,selUpiApp=null,selGrowwApp=null;
+function openModal(id){if(id==='editUpi')document.getElementById('edit-upi-val').value=S.upiId||'';if(id==='editBudget')document.getElementById('edit-budget-val').value=S.budget||'';if(id==='editGoal')document.getElementById('edit-goal-val').value=S.savingsGoal||'';document.getElementById('modal-'+id).classList.add('open');}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open');if(id==='upi'||id==='groww'){pendingUpi=null;selUpiApp=null;selGrowwApp=null;}}
+function saveUpiEdit(){S.upiId=document.getElementById('edit-upi-val').value.trim();persist();renderSettingsTab();renderSavTab();closeModal('editUpi');toast('UPI ID updated');}
+function saveBudgetEdit(){const v=parseFloat(document.getElementById('edit-budget-val').value);if(!isNaN(v)&&v>0){S.budget=v;persist();renderDash();renderSettingsTab();closeModal('editBudget');toast('Budget updated');}}
+function saveGoalEdit(){const v=parseFloat(document.getElementById('edit-goal-val').value);S.savingsGoal=isNaN(v)?0:v;persist();renderSavTab();renderSettingsTab();closeModal('editGoal');toast('Savings goal updated');}
+let obStep=0;
+function obNext(){if(obStep===0){obStep=1;showOb();}else if(obStep===1){const name=document.getElementById('ob-name').value.trim();const dob=document.getElementById('ob-dob').value;if(!name||!dob){toast('Please fill all fields','err');return;}S.name=name;S.dob=dob;S.college=document.getElementById('ob-college').value.trim();obStep=2;showOb();}}
+function obBack(){obStep=Math.max(0,obStep-1);showOb();}
+function showOb(){document.querySelectorAll('.ob-step').forEach((s,i)=>s.classList.toggle('on',i===obStep));document.querySelectorAll('.ob-dot').forEach((d,i)=>d.classList.toggle('on',i===obStep));}
+function obFinish(){const budget=parseFloat(document.getElementById('ob-budget').value);const goal=parseFloat(document.getElementById('ob-goal').value);if(isNaN(budget)||budget<=0){document.getElementById('ob-err').textContent='Enter your monthly budget.';return;}S.budget=budget;S.upiId=document.getElementById('ob-upi').value.trim();S.savingsGoal=isNaN(goal)?0:goal;persist();showScreen('main');initMain();}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('scr-'+id).classList.add('active');}
+let curTab='dash';
+function goTab(t){document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));document.getElementById('tab-'+t).classList.add('on');document.getElementById('nav-'+t).classList.add('on');curTab=t;if(t==='dash')renderDash();if(t==='sav')renderSavTab();if(t==='inv')renderInvTab();if(t==='rep')renderRepTab();if(t==='set')renderSettingsTab();}
+function setTxType(t){S.txType=t;document.getElementById('tgExp').classList.toggle('on',t==='expense');document.getElementById('tgInc').classList.toggle('on',t==='income');buildCatSelect();}
+function buildCatSelect(){const s=document.getElementById('txCat');const cats=S.txType==='expense'?CATS_EXP:CATS_INC;s.innerHTML=cats.map(c=>`<option value="${c.n}">${c.n}</option>`).join('');}
+function setBudget(){const v=parseFloat(document.getElementById('budgetInput').value);if(isNaN(v)||v<=0){toast('Enter a valid amount','err');return;}S.budget=v;persist();renderDash();document.getElementById('budgetInput').value='';toast('Budget updated');}
+function addTx(){const amt=parseFloat(document.getElementById('txAmt').value);if(isNaN(amt)||amt<=0){toast('Enter a valid amount','err');return;}const cat=document.getElementById('txCat').value;const note=document.getElementById('txNote').value;const date=document.getElementById('txDate').value||new Date().toISOString().split('T')[0];S.txs.unshift({id:Date.now(),type:S.txType,cat,amt,note,date});if(S.txType==='income')S.budget+=amt;persist();renderDash();document.getElementById('txAmt').value='';document.getElementById('txNote').value='';toast(S.txType==='income'?'Income added!':'Expense logged!');}
+function delTx(id){const tx=S.txs.find(t=>t.id===id);if(tx&&tx.type==='income')S.budget=Math.max(0,S.budget-tx.amt);S.txs=S.txs.filter(t=>t.id!==id);persist();renderDash();toast('Deleted');}
+function renderDash(){const spent=getTotalExp();const remaining=Math.max(0,S.budget-spent);const pct=S.budget>0?Math.min(100,Math.round(spent/S.budget*100)):0;const now=new Date();document.getElementById('dash-greet').textContent='Hello, '+S.name+' 👋';document.getElementById('dash-balance').textContent=fmt(remaining);document.getElementById('dash-month').textContent=now.toLocaleDateString('en-IN',{month:'long',year:'numeric'});document.getElementById('agePill').textContent=is18()?getAge()+'y · 18+':getAge()+'y · U18';document.getElementById('agePill').className='hdr-age-pill '+(is18()?'age-ok':'age-no');const health=pct>85?{t:'Overspending',c:'badge-red'}:pct>65?{t:'On track',c:'badge-amber'}:{t:'Healthy',c:'badge-green'};document.getElementById('dash-health').innerHTML=`<span class="badge ${health.c}">${health.t}</span>`;document.getElementById('dash-metrics').innerHTML=`<div class="metric"><div class="metric-label">Budget</div><div class="metric-value">${fmt(S.budget)}</div></div><div class="metric"><div class="metric-label">Spent</div><div class="metric-value" style="color:var(--red);">${fmt(spent)}</div></div><div class="metric"><div class="metric-label">Saved</div><div class="metric-value" style="color:var(--blue);">${fmt(S.sav.bal)}</div></div><div class="metric"><div class="metric-label">Invested</div><div class="metric-value" style="color:var(--purple);">${fmt(S.invs.reduce((s,i)=>s+i.amt,0))}</div></div>`;const barColor=pct>85?'var(--red)':pct>65?'var(--amber)':'var(--g)';document.getElementById('budgetBar').style.cssText=`width:${pct}%;background:${barColor};`;document.getElementById('budgetPct').textContent=pct+'%';document.getElementById('budgetSubLabel').textContent=`${fmt(spent)} spent · ${fmt(remaining)} remaining`;const listEl=document.getElementById('dash-txList');const recent=S.txs.slice(0,8);if(!recent.length){listEl.innerHTML=`<div class="empty"><div class="empty-icon">🧾</div><div class="empty-title">No transactions yet</div><div class="empty-sub">Add your first expense to get started</div></div>`;renderDonut();return;}listEl.innerHTML=recent.map(tx=>{const ci=catInfo(tx.cat,tx.type);const sign=tx.type==='income'?'+':'-';const ac=tx.type==='income'?'var(--g)':'var(--red)';return `<div class="tx-row"><div class="tx-icon" style="background:${ci.c}18;color:${ci.c};">${ci.a}</div><div class="tx-meta"><div class="tx-cat">${tx.cat}</div><div class="tx-sub">${tx.note||'—'} · ${fmtD(tx.date)}</div></div><span class="tx-amount" style="color:${ac};">${sign}${fmt(tx.amt)}</span><button class="tx-del" onclick="delTx(${tx.id})">✕</button></div>`;}).join('');renderDonut();}
+function renderDonut(){const byCat={};S.txs.filter(t=>t.type==='expense').forEach(t=>{byCat[t.cat]=(byCat[t.cat]||0)+t.amt;});const cats=Object.keys(byCat).slice(0,7);const vals=cats.map(c=>byCat[c]);const colors=cats.map(c=>catInfo(c,'expense').c);document.getElementById('donut-legend').innerHTML=cats.map((c,i)=>`<span style="display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);"><span style="width:8px;height:8px;border-radius:2px;background:${colors[i]};flex-shrink:0;"></span>${c}</span>`).join('');if(charts.donut){charts.donut.destroy();delete charts.donut;}if(!cats.length)return;charts.donut=new Chart(document.getElementById('donutChart'),{type:'doughnut',data:{labels:cats,datasets:[{data:vals,backgroundColor:colors,borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'64%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}}}});}
+function setSavMode(m){S.savMode=m;document.getElementById('savDep').classList.toggle('on',m==='deposit');document.getElementById('savWit').classList.toggle('on',m==='withdraw');renderUpiApps();document.getElementById('savQueueBtn').style.display=(!is18()&&m==='deposit')?'block':'none';}
+function renderUpiApps(){const el=document.getElementById('savUpiApps');if(S.savMode!=='deposit'){el.innerHTML='';return;}const apps=[['GPay','#1A73E8'],['PhonePe','#5F259F'],['Paytm','#00BAF2'],['BHIM','#00B09B'],['AmazonPay','#FF9900']];el.innerHTML=`<p style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:500;">Pay via UPI app</p><div class="upi-grid">${apps.map(([n,c])=>`<div class="upi-app" id="sUpi_${n}" onclick="pickSavUpi('${n}','${n.replace('AmazonPay','Amazon Pay')}')"><div class="upi-dot" style="background:${c};">${n.slice(0,2)}</div>${n.replace('AmazonPay','APay')}</div>`).join('')}</div>`;}
+function pickSavUpi(id,name){selUpiApp={id,name};document.querySelectorAll('[id^=sUpi_]').forEach(el=>el.classList.remove('sel'));document.getElementById('sUpi_'+id).classList.add('sel');}
+function doSaving(){const amt=parseFloat(document.getElementById('savAmt').value);if(isNaN(amt)||amt<=0){toast('Enter a valid amount','err');return;}const note=document.getElementById('savNote').value||(S.savMode==='deposit'?'Deposit':'Withdrawal');if(S.savMode==='withdraw'){if(amt>S.sav.bal){toast('Insufficient savings balance','err');return;}S.sav.bal-=amt;S.sav.hist.unshift({type:'withdraw',amt,note,date:new Date().toISOString().split('T')[0]});persist();renderSavTab();clearSavForm();toast('Withdrawn: '+fmt(amt));return;}if(selUpiApp){openUpiPaymentModal(amt,note,'savings');return;}commitSaving(amt,note,'savings');}
+function doQueue(){const amt=parseFloat(document.getElementById('savAmt').value);if(isNaN(amt)||amt<=0){toast('Enter a valid amount','err');return;}const note=document.getElementById('savNote').value||'Future investment';if(selUpiApp){openUpiPaymentModal(amt,note,'queue');return;}commitSaving(amt,note,'queue');}
+function commitSaving(amt,note,dest){if(dest==='savings'){S.sav.bal+=amt;S.sav.tot+=amt;S.sav.hist.unshift({type:'deposit',amt,note,via:selUpiApp?selUpiApp.name:'Manual',date:new Date().toISOString().split('T')[0]});toast('Saved: '+fmt(amt));}else{S.queue.push({amt,note,via:selUpiApp?selUpiApp.name:'Manual',date:new Date().toISOString().split('T')[0]});toast('Added to investment queue!');}persist();clearSavForm();renderSavTab();}
+function clearSavForm(){document.getElementById('savAmt').value='';document.getElementById('savNote').value='';selUpiApp=null;document.querySelectorAll('[id^=sUpi_]').forEach(el=>el.classList.remove('sel'));}
+function openUpiPaymentModal(amt,note,dest){pendingUpi={amt,note,dest};const app=selUpiApp.name;document.getElementById('upi-modal-title').textContent='Pay via '+app;document.getElementById('upi-modal-sub').textContent=note;document.getElementById('upi-modal-body').innerHTML=`<div style="text-align:center;margin-bottom:20px;"><div style="width:72px;height:72px;border-radius:16px;background:var(--surface);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);font-size:32px;">⬛</div><div style="font-size:28px;font-weight:700;letter-spacing:-1px;">${fmt(amt)}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">${note}</div>${S.upiId?`<div style="font-size:11px;color:var(--muted2);margin-top:4px;">${S.upiId}</div>`:''}</div><div style="background:var(--surface);border-radius:var(--r2);padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--muted);border:1px solid var(--border);">In production: opens <strong>${app}</strong> via UPI deep link → NPCI settlement → funds posted to locker.</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary" onclick="closeModal('upi')">Cancel</button><button class="btn btn-primary" onclick="simulateUpiSuccess()">Simulate success ↗</button></div>`;openModal('upi');}
+function simulateUpiSuccess(){closeModal('upi');if(pendingUpi)commitSaving(pendingUpi.amt,pendingUpi.note,pendingUpi.dest);}
+function renderSavTab(){const under=!is18();const gEl=document.getElementById('sav-age-gate');if(under){gEl.innerHTML=`<div class="alert alert-amber"><div class="alert-icon">🔐</div><div><div class="alert-title" style="color:var(--amber);">Under 18 — savings mode</div><div class="alert-body">Use the queue to park money for future investing — unlocks when you turn 18.${daysTo18()>0?' <strong>'+daysTo18()+' days to go.</strong>':''}</div></div></div>`;}else{gEl.innerHTML=`<div class="alert alert-green"><div class="alert-icon">✅</div><div><div class="alert-title" style="color:var(--g2);">Full savings & investment access</div><div class="alert-body">Deposit via UPI or route directly to Groww investments.</div></div></div>`;}document.getElementById('savMetric').textContent=fmt(S.sav.bal);const qTot=S.queue.reduce((s,q)=>s+q.amt,0);document.getElementById('queueMetric').textContent=fmt(qTot);document.getElementById('savUpiChip').textContent=S.upiId?'UPI: '+S.upiId:'';if(S.savingsGoal>0){const gPct=Math.min(100,Math.round(S.sav.bal/S.savingsGoal*100));const gc=document.getElementById('savGoalCard');gc.style.display='block';document.getElementById('goalPct').textContent=gPct+'%';document.getElementById('goalBar').style.width=gPct+'%';document.getElementById('goalLabel').textContent=`${fmt(S.sav.bal)} saved of ${fmt(S.savingsGoal)} goal`;}renderUpiApps();document.getElementById('savQueueBtn').style.display=(!is18()&&S.savMode==='deposit')?'block':'none';const qs=document.getElementById('queue-section');if(under&&S.queue.length){qs.innerHTML=`<div class="queue-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-weight:600;font-size:13px;color:var(--amber);">Investment queue</span><span class="badge badge-amber">${fmt(qTot)} locked</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Locked until you turn 18 and complete KYC on Groww.</p>${S.queue.map(q=>`<div class="queue-row"><div class="tx-icon" style="background:var(--amber-l);color:var(--amber);font-size:11px;font-weight:700;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;">Q</div><div style="flex:1;"><div style="font-size:13px;font-weight:500;">${q.note}</div><div style="font-size:11px;color:var(--muted);">${fmtD(q.date)} · ${q.via}</div></div><span style="font-weight:600;font-size:13px;color:var(--amber);">${fmt(q.amt)}</span></div>`).join('')}</div>`;}else if(!under&&S.queue.length){const qtot=S.queue.reduce((s,q)=>s+q.amt,0);qs.innerHTML=`<div class="card" style="border-color:var(--g);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="card-title" style="margin:0;color:var(--g2);">Investment queue unlocked!</span><span class="badge badge-green">${fmt(qtot)} ready</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Move your queued funds to Groww after completing KYC.</p><button class="btn btn-groww" onclick="goTab('inv')">Invest via Groww ↗</button></div>`;}else qs.innerHTML='';const h=document.getElementById('sav-hist');if(!S.sav.hist.length){h.innerHTML=`<div class="empty" style="padding:20px 0;"><div class="empty-sub">No savings activity yet</div></div>`;return;}h.innerHTML=S.sav.hist.slice(0,10).map(x=>{const isD=x.type==='deposit',c=isD?'var(--g)':'var(--red)';return `<div class="tx-row"><div class="tx-icon" style="background:${isD?'var(--g-light)':'var(--red-l)'};color:${c};font-size:12px;font-weight:700;">${isD?'IN':'OUT'}</div><div class="tx-meta"><div class="tx-cat">${x.note}</div><div class="tx-sub">${fmtD(x.date)}${x.via?' · '+x.via:''}</div></div><span class="tx-amount" style="color:${c};">${isD?'+':'-'}${fmt(x.amt)}</span></div>`;}).join('');}
+function toggleKyc(){S.kycDone=!S.kycDone;persist();renderInvTab();renderSettingsTab();toast(S.kycDone?'KYC marked as done':'KYC status cleared');}
+function renderInvTab(){const under=!is18();const gEl=document.getElementById('inv-age-gate');const cont=document.getElementById('inv-content');if(under){gEl.innerHTML=`<div class="alert alert-amber"><div class="alert-icon">🔒</div><div><div class="alert-title" style="color:var(--amber);">Investments unlock at 18</div><div class="alert-body">Groww, MF, SIP require 18+ with valid PAN & KYC.${daysTo18()>0?' <strong>'+daysTo18()+' days to go.</strong>':''} Use this time to learn and prepare.</div></div></div>`;cont.innerHTML=`<div class="card"><div class="card-title">Learn while you wait</div>${[['Mutual Funds 101','Low-Med risk','What are mutual funds and how do they work? Explain for a student in India with no investing experience. Include a simple example with ₹500.','var(--g)','badge-green'],['SIP explained','Low risk','How does a SIP work? What is rupee cost averaging? Show me a projection for ₹500/month for 5 years at 12% returns.','var(--blue)','badge-blue'],['Digital Gold','Med risk','What is digital gold investing? How does it compare to FD and SIP for a student saver? Give pros and cons.','var(--amber)','badge-amber']].map(([t,r,q,c,b])=>`<div class="inv-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-size:14px;font-weight:600;">${t}</span><span class="badge ${b}">${r}</span></div><button class="btn btn-secondary btn-sm" onclick="sendPrompt('${q}')">Learn ↗</button></div>`).join('')}</div><div class="card"><div class="card-title">KYC prep checklist</div><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Have these ready before you turn 18:</p>${[['PAN Card','Required for all investments — apply at utiitsl.com'],['Aadhaar','Address + identity verification'],['Bank account','Must be linked to your UPI ID'],['Selfie for video KYC','Groww does in-app video KYC in minutes']].map((item,i)=>`<div class="kyc-item"><div class="kyc-check ${S.kycItems[i]?'done':''}" onclick="toggleKycItem(${i})">${S.kycItems[i]?'✓':''}</div><div><div style="font-size:13px;font-weight:500;">${item[0]}</div><div style="font-size:12px;color:var(--muted);">${item[1]}</div></div></div>`).join('')}<button class="btn btn-secondary" style="margin-top:14px;" onclick="sendPrompt('Walk me through completing KYC on Groww step by step. What documents do I need and how long does it take?')">KYC guide ↗</button></div>`;}else{gEl.innerHTML=`<div class="alert alert-green"><div class="alert-icon">📈</div><div style="flex:1;"><div style="display:flex;justify-content:space-between;align-items:center;"><span class="alert-title" style="color:var(--g2);">Groww access enabled</span><button onclick="toggleKyc()" class="badge ${S.kycDone?'badge-green':'badge-amber'}" style="cursor:pointer;border:none;font-family:inherit;">${S.kycDone?'KYC done ✓':'Mark KYC done'}</button></div><div class="alert-body">${S.kycDone?'All features unlocked. Invest directly via Groww UPI.':'Complete your KYC on Groww to unlock direct investing.'}</div></div></div>`;const qTot=S.queue.reduce((s,q)=>s+q.amt,0);cont.innerHTML=`${S.kycDone?`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><span class="card-title" style="margin:0;">Invest via Groww</span><span class="badge badge-green">KYC verified</span></div><div style="background:var(--g-light);border-radius:var(--r2);padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--muted);">Real flow: Groww Partner API → POST /v1/payment/upi/collect → UPI deep link → NPCI → units allotted next NAV</div><div class="field"><label>Amount (₹)</label><input type="number" id="growwAmt" placeholder="min ₹100" min="100"></div><div class="field"><label>Product</label><select id="growwProd"><option>SIP — auto monthly (min ₹100)</option><option>Mutual Fund lumpsum (min ₹500)</option><option>Digital Gold (min ₹1)</option><option>ELSS Tax Saver Fund</option></select></div><div class="upi-grid">${[['GPay','#1A73E8'],['PhonePe','#5F259F'],['Paytm','#00BAF2']].map(([n,c])=>`<div class="upi-app" id="gApp_${n}" onclick="pickGrowwApp('${n}','${c}')"><div class="upi-dot" style="background:${c};">${n.slice(0,2)}</div>${n}</div>`).join('')}</div><button class="btn btn-groww" onclick="openGrowwModal()">Invest via Groww ↗</button></div>`:''}${qTot>0&&S.kycDone?`<div class="card" style="border-color:var(--g);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span class="card-title" style="margin:0;">Queue ready to deploy</span><span class="badge badge-green">${fmt(qTot)}</span></div><p style="font-size:12px;color:var(--muted);margin-bottom:12px;">You saved ${fmt(qTot)} before turning 18. Get an allocation plan:</p><button class="btn btn-secondary" onclick="sendPrompt('I have ₹${Math.round(qTot)} saved from before I turned 18. I just completed KYC on Groww. How should I split this across MF, SIP, and digital gold? Give a specific allocation for a student in India.')">Get allocation advice ↗</button></div>`:''}<div class="card"><div class="card-title">Log investment manually</div><div class="field"><label>Type</label><select id="invType"><option>Mutual Fund</option><option>SIP</option><option>Digital Gold</option><option>Fixed Deposit</option><option>PPF</option><option>Other</option></select></div><div class="field"><label>Amount (₹)</label><input type="number" id="invAmt" placeholder="0" min="0"></div><div class="field"><label>Notes</label><input type="text" id="invNote" placeholder="Fund name, plan, etc."></div><button class="btn btn-secondary" onclick="addInv()">Log investment</button><div id="inv-list" style="margin-top:14px;"></div></div>`;renderInvList();}}
+function toggleKycItem(i){S.kycItems[i]=!S.kycItems[i];persist();renderInvTab();}
+function pickGrowwApp(n,c){selGrowwApp={name:n,color:c};document.querySelectorAll('[id^=gApp_]').forEach(el=>el.classList.remove('sel'));document.getElementById('gApp_'+n).classList.add('sel');}
+function openGrowwModal(){const amt=parseFloat(document.getElementById('growwAmt').value);if(isNaN(amt)||amt<1){toast('Enter a valid amount','err');return;}const prod=document.getElementById('growwProd').value;const app=selGrowwApp?selGrowwApp.name:'your UPI app';pendingUpi={amt,note:prod,dest:'groww'};document.getElementById('groww-modal-sub').textContent=prod;document.getElementById('groww-modal-body').innerHTML=`<div style="text-align:center;margin-bottom:20px;"><div style="width:72px;height:72px;border-radius:16px;background:#00b38618;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#00b386;border:1px solid #00b38630;">G</div><div style="font-size:28px;font-weight:700;letter-spacing:-1px;">${fmt(amt)}</div><div style="font-size:13px;color:var(--muted);margin-top:4px;">${prod}</div><div style="font-size:11px;color:var(--muted2);margin-top:4px;">via ${app}</div></div><div style="background:var(--surface);border-radius:var(--r2);padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--muted);border:1px solid var(--border);"><strong>Real API flow</strong><br>1. POST /v1/payment/upi/collect with amount + UPI ID<br>2. ${app} receives collect request via NPCI<br>3. User approves → settlement in 1–3 mins<br>4. Groww allots units at next applicable NAV</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn btn-secondary" onclick="closeModal('groww')">Cancel</button><button class="btn btn-groww" onclick="simulateGrowwSuccess()">Simulate success ↗</button></div>`;openModal('groww');}
+function simulateGrowwSuccess(){closeModal('groww');if(pendingUpi){S.invs.unshift({type:pendingUpi.note,amt:pendingUpi.amt,via:'Groww',date:new Date().toISOString().split('T')[0]});persist();renderInvTab();renderDash();toast('Investment logged via Groww!');}}
+function addInv(){const amt=parseFloat(document.getElementById('invAmt').value);if(isNaN(amt)||amt<=0){toast('Enter amount','err');return;}const type=document.getElementById('invType').value;const note=document.getElementById('invNote').value;S.invs.unshift({type,amt,note,date:new Date().toISOString().split('T')[0]});persist();renderInvList();renderDash();document.getElementById('invAmt').value='';document.getElementById('invNote').value='';toast('Investment logged');}
+function renderInvList(){const el=document.getElementById('inv-list');if(!el)return;if(!S.invs.length){el.innerHTML=`<div class="empty" style="padding:16px 0;"><div class="empty-sub">No investments logged yet</div></div>`;return;}const tot=S.invs.reduce((s,i)=>s+i.amt,0);el.innerHTML=`<div style="padding-top:12px;border-top:1px solid var(--border);"><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Total: <strong>${fmt(tot)}</strong> across ${S.invs.length} entries</p>${S.invs.slice(0,6).map(i=>`<div class="tx-row"><div class="tx-icon" style="background:var(--purple-l);color:var(--purple);font-size:11px;font-weight:700;">IV</div><div class="tx-meta"><div class="tx-cat">${i.type}</div><div class="tx-sub">${i.note||'—'} · ${fmtD(i.date)}${i.via?' · '+i.via:''}</div></div><span class="tx-amount" style="color:var(--purple);">${fmt(i.amt)}</span></div>`).join('')}</div>`;}
+function renderRepTab(){const spent=getTotalExp();const invTot=S.invs.reduce((s,i)=>s+i.amt,0);const savRate=S.budget>0?Math.round(S.sav.bal/S.budget*100):0;document.getElementById('rep-metrics').innerHTML=`<div class="metric"><div class="metric-label">Total spent</div><div class="metric-value" style="color:var(--red);">${fmt(spent)}</div></div><div class="metric"><div class="metric-label">Total saved</div><div class="metric-value" style="color:var(--blue);">${fmt(S.sav.bal)}</div></div><div class="metric"><div class="metric-label">Invested</div><div class="metric-value" style="color:var(--purple);">${fmt(invTot)}</div></div><div class="metric"><div class="metric-label">Saving rate</div><div class="metric-value" style="color:var(--g);">${savRate}%</div></div>`;const byCat={};S.txs.filter(t=>t.type==='expense').forEach(t=>{byCat[t.cat]=(byCat[t.cat]||0)+t.amt;});const sorted=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);const topCat=sorted[0];document.getElementById('rep-summary').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;"><div><div style="color:var(--muted);font-size:11px;font-weight:500;margin-bottom:3px;">Top category</div><div style="font-weight:600;">${topCat?topCat[0]:'None'}</div></div><div><div style="color:var(--muted);font-size:11px;font-weight:500;margin-bottom:3px;">Transactions</div><div style="font-weight:600;">${S.txs.length}</div></div><div><div style="color:var(--muted);font-size:11px;font-weight:500;margin-bottom:3px;">Budget used</div><div style="font-weight:600;">${S.budget>0?Math.round(spent/S.budget*100):0}%</div></div><div><div style="color:var(--muted);font-size:11px;font-weight:500;margin-bottom:3px;">Investment entries</div><div style="font-weight:600;">${S.invs.length}</div></div></div>`;renderBarChart(sorted);}
+function renderBarChart(sorted){const labels=sorted.map(x=>x[0]);const vals=sorted.map(x=>x[1]);const colors=labels.map(l=>catInfo(l,'expense').c);if(charts.bar){charts.bar.destroy();delete charts.bar;}const h=Math.max(200,labels.length*38+60);document.getElementById('barWrap').style.height=h+'px';if(!labels.length){document.getElementById('barWrap').innerHTML=`<div class="empty"><div class="empty-icon">📊</div><div class="empty-sub">Add expenses to see breakdown</div></div>`;return;}charts.bar=new Chart(document.getElementById('barChart'),{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:colors.map(c=>c+'CC'),borderColor:colors,borderWidth:1,borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+fmt(ctx.raw)}}},scales:{x:{grid:{color:'rgba(100,122,147,0.1)'},ticks:{callback:v=>'₹'+Math.round(v/1000)+'k',font:{size:11}}},y:{grid:{display:false},ticks:{font:{size:11},autoSkip:false}}}}});}
+async function getAITips(){const btn=document.querySelector('#ai-tips-section .btn');const out=document.getElementById('ai-tips-out');btn.disabled=true;btn.textContent='Analysing...';out.innerHTML=`<div class="ai-loading" style="padding:16px 0;"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Claude is analysing your spending...</span></div>`;const byCat={};S.txs.filter(t=>t.type==='expense').forEach(t=>{byCat[t.cat]=(byCat[t.cat]||0)+t.amt;});const summary=`Budget: ${fmt(S.budget)}/month. Spent: ${fmt(getTotalExp())}. Saved: ${fmt(S.sav.bal)}. Transactions: ${S.txs.length}. Top categories: ${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' '+fmt(v)).join(', ')}. Age: ${getAge()}. College student in India.`;try{const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`You are a smart, friendly financial advisor for students. Based on this student's spending summary, give exactly 5 concise, actionable, India-specific tips to save more money. Be direct, practical, and encouraging.\n\n${summary}`}]})});const data=await resp.json();const text=data.content.map(b=>b.text||'').join('');out.innerHTML=`<div class="ai-resp">${text}</div>`;btn.disabled=false;btn.textContent='✦ Refresh AI tips';}catch(e){out.innerHTML=`<div style="color:var(--red);font-size:13px;padding:10px 0;">Could not load AI tips. Check connection.</div>`;btn.disabled=false;btn.textContent='✦ Try again';}}
+function renderSettingsTab(){document.getElementById('settingName').textContent=S.name||'—';document.getElementById('settingCollege').textContent=S.college||'No college set';document.getElementById('avatarCircle').textContent=(S.name||'?')[0].toUpperCase();document.getElementById('settingDob').textContent=S.dob?fmtD(S.dob):'—';document.getElementById('settingAgeBadge').textContent=getAge()+'y · '+(is18()?'18+':'Under 18');document.getElementById('settingAgeBadge').className='badge '+(is18()?'badge-green':'badge-amber');document.getElementById('settingUpi').textContent=S.upiId||'Not set';document.getElementById('settingBudget').textContent=S.budget?fmt(S.budget)+'/month':'Not set';document.getElementById('settingGoal').textContent=S.savingsGoal?fmt(S.savingsGoal):'Not set';const kb=document.getElementById('kycBadge');kb.textContent=S.kycDone?'KYC done ✓':'Pending';kb.className='badge '+(S.kycDone?'badge-green':'badge-amber');}
+function confirmReset(){if(confirm('Reset all PocketWise data? This cannot be undone.')){try{window.localStorage.removeItem('pw_beta_v1');}catch(e){}location.reload();}}
+function submitFeedback(){const type=document.getElementById('fb-type').value;const text=document.getElementById('fb-text').value.trim();const sev=document.getElementById('fb-severity').value;if(!text){toast('Please describe your feedback','err');return;}closeModal('feedback');document.getElementById('fb-text').value='';toast('Feedback submitted — thank you!');}
+function initMain(){document.getElementById('txDate').value=new Date().toISOString().split('T')[0];buildCatSelect();goTab('dash');renderSettingsTab();setTimeout(()=>{if(S.savingsGoal>0&&S.sav.bal<S.savingsGoal)toast('Tip: You\'re '+Math.round(S.sav.bal/S.savingsGoal*100)+'% to your savings goal 💪');},1200);}
+async function boot(){await loadData();setTimeout(()=>{const splash=document.getElementById('splash');splash.style.opacity='0';setTimeout(()=>splash.style.display='none',400);if(!S.dob){showScreen('ob');}else{showScreen('main');initMain();}},1800);}
+boot();
+</script>
+</body>
+</html>
